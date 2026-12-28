@@ -1,4 +1,4 @@
-"""Shows how to use Window. Run from the src folder: python -m visualisation.demo"""
+"""An example of using Window. Run from the src folder: python -m wanderers.main"""
 
 from math import cos, pi, sin
 from random import uniform
@@ -21,7 +21,7 @@ class Wanderer:
 
 
 def main():
-    window = Window(title="Visualisation demo")
+    window = Window(title="Wanderers")
     wanderers = [
         Wanderer(uniform(0, window.width), uniform(0, window.height))
         for _ in range(50)

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>late-night-practice</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>late-night-practice</h1>
+  <p class="quiet">Small Python projects we make for fun. Open one to run it here.</p>
+  <ul class="projects" id="projects"></ul>
+  <p><a href="https://github.com/MishaDvali/late-night-practice">See the code on GitHub</a></p>
+
+  <script type="module">
+    const projects = await (await fetch("projects.json")).json();
+    for (const project of projects) {
+      const link = document.createElement("a");
+      link.href = "play.html?project=" + encodeURIComponent(project.folder);
+      const title = document.createElement("h2");
+      title.textContent = project.title;
+      const about = document.createElement("p");
+      about.textContent = project.description;
+      const author = document.createElement("p");
+      author.className = "quiet";
+      author.textContent = "by " + project.author;
+      link.append(title, about, author);
+      const item = document.createElement("li");
+      item.append(link);
+      document.getElementById("projects").append(item);
+    }
+  </script>
+</body>
+</html>

@@ -1,16 +1,29 @@
-# late-night-practice`
+# late-night-practice
 
-## Visualisation
+Small Python projects we make for fun. The finished ones run in the browser at
+https://mishadvali.github.io/late-night-practice/
 
-`src/visualisation` is a window any project here can draw on. To see the demo:
+## Folders
+
+```
+src/
+  boids/           a project
+  wanderers/       a project, small enough to copy from
+  visualisation/   the window that any project can draw on
+website/           the web pages that show the projects
+```
+
+## Run a project
 
 ```
 pip install -r requirements.txt
 cd src
-python -m visualisation.demo
+python -m wanderers.main
 ```
 
-Every project keeps its own logic and loop, and only tells the window what to draw:
+## Start a project
+
+Make a folder in `src` with a `main.py`. To draw, use the window:
 
 ```python
 from visualisation import Window
@@ -21,3 +34,17 @@ while window.is_open():
     window.draw_triangle(x=100, y=200, angle=0)
     window.show()
 ```
+
+## Show it online
+
+Add an `about.json` next to your `main.py`:
+
+```json
+{
+  "title": "Wanderers",
+  "author": "Misha",
+  "description": "Fifty triangles swimming around at random."
+}
+```
+
+Once that is on `main`, the website updates by itself. Your code needs no changes.
