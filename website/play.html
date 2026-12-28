@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>late-night-practice</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <p><a href="./">All projects</a></p>
+  <h1 id="title"></h1>
+  <p class="quiet" id="about"></p>
+  <canvas id="canvas" tabindex="0" hidden></canvas>
+  <p id="status" role="status">Loading Python. The first time takes a few seconds.</p>
+  <button id="again" hidden>Run again</button>
+  <pre id="output" hidden></pre>
+
+  <script type="module">
+    const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
+    const byId = (id) => document.getElementById(id);
+
+    function print(text) {
+      byId("output").hidden = false;
+      byId("output").textContent += text + "\n";
+    }
+
+    function finish(message) {
+      byId("status").textContent = message;
+      byId("status").hidden = false;
+      byId("again").hidden = false;
+    }
+
+    async function play() {
+      const name = new URLSearchParams(location.search).get("project");
+      const projects = await (await fetch("projects.json")).json();
+      const project = projects.find((project) => project.folder === name);
+      if (!project) {
+        byId("status").textContent = "There is no project with this name.";
+        return;
+      }
+      document.title = project.title;
+      byId("title").textContent = project.title;
+      byId("about").textContent = `${project.description} By ${project.author}.`;
+
+      // Lets Python pause in the middle of a normal loop
+      if (!("Suspending" in WebAssembly)) {
+        byId("status").textContent =
+          "This browser is too old to run the project. Update it, or try the latest Chrome.";
+        return;
+      }
+
+      const { loadPyodide } = await import(PYODIDE + "pyodide.mjs");
+      const python = await loadPyodide({ indexURL: PYODIDE, stdout: print, stderr: print });
+      await python.loadPackage("pygame-ce", { messageCallback: () => {} });
+      python.canvas.setCanvas2D(byId("canvas"));
+
+      const code = await (await fetch("code.zip", { cache: "no-cache" })).arrayBuffer();
+      python.unpackArchive(code, "zip", { extractDir: "/home/pyodide" });
+      const browser = await (await fetch("browser.py", { cache: "no-cache" })).text();
+      python.FS.writeFile("/home/pyodide/browser.py", browser);
+
+      byId("status").hidden = true;
+      byId("canvas").hidden = false;
+      byId("canvas").focus();
+      python.globals.set("module", project.folder + ".main");
+      const worked = await python.runPythonAsync("import browser\nbrowser.run(module)");
+      finish(worked ? "The program has ended." : "The program stopped with an error.");
+    }
+
+    byId("again").addEventListener("click", () => location.reload());
+    play().catch((error) => finish("Could not load the project: " + error.message));
+  </script>
+</body>
+</html>
